@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Population & Housing | Canada Dashboard</title>
+  <meta name="description" content="Explore the correlation between immigration, population growth, and home prices across Canadian provinces from 2005 to 2024." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon">🏠</div>
+        <div>
+          <h1 class="brand-title">Population &amp; Housing</h1>
+          <p class="brand-subtitle">Canada Correlation Dashboard</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="data-badge">Stats Canada + CREA</span>
+        <span class="data-badge">2005–2024</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Fetching data from GitHub…</p>
+    </div>
+
+    <!-- Controls -->
+    <section class="controls-section" id="controls-section" style="display:none">
+      <div class="controls-grid">
+
+        <div class="control-group">
+          <label class="control-label" for="region-select">Province</label>
+          <div class="select-wrapper">
+            <select id="region-select" class="control-select">
+              <option value="Ontario">Ontario</option>
+              <option value="British Columbia">British Columbia</option>
+              <option value="Alberta">Alberta</option>
+              <option value="Saskatchewan">Saskatchewan</option>
+              <option value="Manitoba">Manitoba</option>
+              <option value="Quebec">Quebec</option>
+              <option value="New Brunswick">New Brunswick</option>
+              <option value="Nova Scotia">Nova Scotia</option>
+              <option value="Prince Edward Island">Prince Edward Island</option>
+              <option value="Newfoundland and Labrador">Newfoundland and Labrador</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="pop-metric-select">Population Metric</label>
+          <div class="select-wrapper">
+            <select id="pop-metric-select" class="control-select">
+              <option value="Immigrants">Immigrants</option>
+              <option value="Net interprovincial migration">Net Interprovincial Migration</option>
+              <option value="Births">Births</option>
+              <option value="Deaths">Deaths</option>
+              <option value="Net non-permanent residents">Net Non-Permanent Residents</option>
+              <option value="Net emigration">Net Emigration</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="hpi-metric-select">Home Price Metric</label>
+          <div class="select-wrapper">
+            <select id="hpi-metric-select" class="control-select">
+              <option value="Composite_Benchmark">Composite Benchmark ($)</option>
+              <option value="Composite_HPI">Composite HPI (Index)</option>
+              <option value="Single_Family_Benchmark">Single Family Benchmark ($)</option>
+              <option value="Apartment_Benchmark">Apartment Benchmark ($)</option>
+              <option value="Townhouse_Benchmark">Townhouse Benchmark ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="year-start">Year Range</label>
+          <div class="range-inputs">
+            <input type="number" id="year-start" class="year-input" value="2005" min="2005" max="2024" />
+            <span class="range-dash">–</span>
+            <input type="number" id="year-end" class="year-input" value="2024" min="2005" max="2024" />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-section" id="kpi-section" style="display:none">
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpi-pop-latest">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-body">
+            <p class="kpi-label">Latest Population Metric</p>
+            <p class="kpi-value" id="kpi-pop-val">—</p>
+            <p class="kpi-sub" id="kpi-pop-chg">—</p>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-hpi-latest">
+          <div class="kpi-icon">🏡</div>
+          <div class="kpi-body">
+            <p class="kpi-label">Latest Home Price</p>
+            <p class="kpi-value" id="kpi-hpi-val">—</p>
+            <p class="kpi-sub" id="kpi-hpi-chg">—</p>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-overlap">
+          <div class="kpi-icon">📊</div>
+          <div class="kpi-body">
+            <p class="kpi-label">Data Years Shown</p>
+            <p class="kpi-value" id="kpi-years-val">—</p>
+            <p class="kpi-sub" id="kpi-years-sub">—</p>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-corr">
+          <div class="kpi-icon">📈</div>
+          <div class="kpi-body">
+            <p class="kpi-label">Correlation (r)</p>
+            <p class="kpi-value" id="kpi-corr-val">—</p>
+            <p class="kpi-sub" id="kpi-corr-sub">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Chart -->
+    <section class="chart-section" id="chart-section" style="display:none">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <h2 class="chart-title" id="main-chart-title">Immigration vs. Home Prices — Canada</h2>
+            <p class="chart-desc">Annual population metric (left axis) overlaid with year-end home price (right axis)</p>
+          </div>
+          <div class="legend-pills" id="legend-pills"></div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="main-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Charts Row -->
+    <section class="secondary-section" id="secondary-section" style="display:none">
+      <div class="secondary-grid">
+
+        <!-- YoY Change Chart -->
+        <div class="chart-card small-card">
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-title">Year-over-Year Change</h2>
+              <p class="chart-desc">Annual % change for each metric</p>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm">
+            <canvas id="yoy-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Scatter Correlation Chart -->
+        <div class="chart-card small-card">
+          <div class="chart-card-header">
+            <div>
+              <h2 class="chart-title">Correlation Scatter</h2>
+              <p class="chart-desc">Population metric vs. Home price by year</p>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm">
+            <canvas id="scatter-chart"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footnote -->
+    <footer class="footnote" id="footnote" style="display:none">
+      <p>
+        📌 <strong>Population data:</strong> Statistics Canada Table 17-10-0008-01 (Components of population growth, annual) |
+        <strong>Housing data:</strong> CREA MLS® HPI (monthly, year-end values used for annual comparison) |
+        HPI data sourced from <a href="https://georgetaylor3978.github.io/crea-hpi-dashboard/" target="_blank" rel="noopener">CREA HPI Dashboard</a>
+      </p>
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
