@@ -425,6 +425,126 @@ body {
 .footnote a:hover { text-decoration: underline; }
 
 /* ===========================
+   MULTI-SELECT DROPDOWN
+=========================== */
+.multiselect {
+  position: relative;
+  width: 100%;
+}
+
+.multiselect-trigger {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: var(--transition);
+  text-align: left;
+}
+
+.multiselect-trigger:hover,
+.multiselect-trigger[aria-expanded="true"] {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-soft);
+}
+
+.multiselect-arrow {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.multiselect-trigger[aria-expanded="true"] .multiselect-arrow {
+  transform: rotate(180deg);
+}
+
+.multiselect-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  z-index: 200;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+
+.multiselect-dropdown.open {
+  display: flex;
+  animation: dropdownIn 0.15s ease;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.multiselect-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+
+.multiselect-option:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.multiselect-option input[type="checkbox"] {
+  display: none;
+}
+
+.multiselect-check {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  background: transparent;
+}
+
+.multiselect-option input[type="checkbox"]:checked ~ .multiselect-check {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+.multiselect-option input[type="checkbox"]:checked ~ .multiselect-check::after {
+  content: '✓';
+  font-size: 10px;
+  color: white;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.multiselect-option input[type="checkbox"]:checked ~ span:last-child {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ===========================
    ERROR STATE
 =========================== */
 .error-box {

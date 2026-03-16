@@ -60,16 +60,44 @@
         </div>
 
         <div class="control-group">
-          <label class="control-label" for="pop-metric-select">Population Metric</label>
-          <div class="select-wrapper">
-            <select id="pop-metric-select" class="control-select">
-              <option value="Immigrants">Immigrants</option>
-              <option value="Net interprovincial migration">Net Interprovincial Migration</option>
-              <option value="Births">Births</option>
-              <option value="Deaths">Deaths</option>
-              <option value="Net non-permanent residents">Net Non-Permanent Residents</option>
-              <option value="Net emigration">Net Emigration</option>
-            </select>
+          <label class="control-label">Population Metrics</label>
+          <div class="multiselect" id="pop-multiselect">
+            <button type="button" class="multiselect-trigger" id="pop-multiselect-trigger" aria-expanded="false" aria-haspopup="listbox">
+              <span id="pop-multiselect-label">1 selected</span>
+              <span class="multiselect-arrow">▾</span>
+            </button>
+            <div class="multiselect-dropdown" id="pop-multiselect-dropdown" role="listbox" aria-multiselectable="true">
+              <label class="multiselect-option">
+                <input type="checkbox" value="Immigrants" checked />
+                <span class="multiselect-check"></span>
+                <span>Immigrants</span>
+              </label>
+              <label class="multiselect-option">
+                <input type="checkbox" value="Net interprovincial migration" />
+                <span class="multiselect-check"></span>
+                <span>Net Interprovincial Migration</span>
+              </label>
+              <label class="multiselect-option">
+                <input type="checkbox" value="Births" />
+                <span class="multiselect-check"></span>
+                <span>Births</span>
+              </label>
+              <label class="multiselect-option">
+                <input type="checkbox" value="Deaths" />
+                <span class="multiselect-check"></span>
+                <span>Deaths</span>
+              </label>
+              <label class="multiselect-option">
+                <input type="checkbox" value="Net non-permanent residents" />
+                <span class="multiselect-check"></span>
+                <span>Net Non-Permanent Residents</span>
+              </label>
+              <label class="multiselect-option">
+                <input type="checkbox" value="Net emigration" />
+                <span class="multiselect-check"></span>
+                <span>Net Emigration</span>
+              </label>
+            </div>
           </div>
         </div>
 
