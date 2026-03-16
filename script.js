@@ -13,6 +13,7 @@ const HPI_JSON_URL = 'https://georgetaylor3978.github.io/crea-hpi-dashboard/data
 
 // Map display province names → HPI data keys
 const PROVINCE_TO_HPI_KEY = {
+  'Canada (All Provinces)':    'AGGREGATE',
   'British Columbia':          'BRITISH_COLUMBIA',
   'Alberta':                   'ALBERTA',
   'Saskatchewan':              'SASKATCHEWAN',
@@ -24,6 +25,23 @@ const PROVINCE_TO_HPI_KEY = {
   'Prince Edward Island':      'PRINCE_EDWARD_ISLAND',
   'Newfoundland and Labrador': 'NEWFOUNDLAND_LABRADOR',
 };
+
+// All province GEO names as they appear in the Population CSV
+// Used to aggregate a national total by summing across provinces
+const ALL_PROVINCES = [
+  'Newfoundland and Labrador',
+  'Prince Edward Island',
+  'Nova Scotia',
+  'New Brunswick',
+  'Quebec',
+  'Ontario',
+  'Manitoba',
+  'Saskatchewan',
+  'Alberta',
+  'British Columbia',
+];
+
+const IS_NATIONAL = province => province === 'Canada (All Provinces)';
 
 // Colors for each stacked metric — distinct palette
 const METRIC_COLORS = {
@@ -192,8 +210,29 @@ async function fetchAll() {
 
 /**
  * Returns { year, value }[] for one province + one component.
+ * When province is 'Canada (All Provinces)', sums across all provinces.
  */
 function getPopSeries(province, component) {
+  if (IS_NATIONAL(province)) {
+    // Sum across all provinces for each year
+    const yearTotals = {};
+    for (const prov of ALL_PROVINCES) {
+      const rows = popData.filter(r =>
+        r['GEO'] === prov &&
+        r['Components of population growth'] === component &&
+        r['VALUE'] !== ''
+      );
+      for (const r of rows) {
+        const year = parseInt(r['REF_DATE'].split('/')[0], 10);
+        const val  = parseFloat(r['VALUE']);
+        if (!isNaN(val)) yearTotals[year] = (yearTotals[year] || 0) + val;
+      }
+    }
+    return Object.entries(yearTotals)
+      .map(([y, v]) => ({ year: parseInt(y, 10), value: v }))
+      .sort((a, b) => a.year - b.year);
+  }
+  // Single province
   return popData
     .filter(r => r['GEO'] === province && r['Components of population growth'] === component && r['VALUE'] !== '')
     .map(r => ({ year: parseInt(r['REF_DATE'].split('/')[0], 10), value: parseFloat(r['VALUE']) }))
@@ -634,8 +673,8 @@ async function init() {
     // Init multi-select (wires checkboxes internally)
     initMultiselect();
 
-    // Default to Ontario
-    document.getElementById('region-select').value = 'Ontario';
+    // Default to Canada (All Provinces)
+    document.getElementById('region-select').value = 'Canada (All Provinces)';
     update();
 
   } catch (err) {
